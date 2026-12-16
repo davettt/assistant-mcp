@@ -257,6 +257,35 @@ describe(
       assert.ok(skipped.item.nextDue > '2027-06-15', 'skip moves the next due on');
     });
 
+    it('archives an item and brings it back', async () => {
+      const items = parse(await client.callTool({ name: 'due_again_items', arguments: {} }));
+      const id = items.items[0].id;
+      const archived = parse(
+        await client.callTool({
+          name: 'due_again_update_item',
+          arguments: { itemId: id, archived: true },
+        }),
+      );
+      assert.equal(archived.changed, true);
+      assert.equal(archived.item.status, 'archived');
+      const current = parse(await client.callTool({ name: 'due_again_items', arguments: {} }));
+      assert.ok(!current.items.some((i) => i.id === id), 'hidden from the default list');
+      const shelf = parse(
+        await client.callTool({ name: 'due_again_items', arguments: { status: 'archived' } }),
+      );
+      assert.ok(
+        shelf.items.some((i) => i.id === id),
+        'listed under status archived',
+      );
+      const restored = parse(
+        await client.callTool({
+          name: 'due_again_update_item',
+          arguments: { itemId: id, archived: false },
+        }),
+      );
+      assert.notEqual(restored.item.status, 'archived');
+    });
+
     it('refuses a completion dated in the future with the app’s message', async () => {
       const items = parse(await client.callTool({ name: 'due_again_items', arguments: {} }));
       const result = await client.callTool({

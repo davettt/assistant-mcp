@@ -60,7 +60,7 @@ async function loadContext(conn) {
 
 /** This app's line in the server's instructions: which tool does which job. */
 export const instructions =
-  'Due Again: recurring commitments with due dates. Done: due_again_complete (it works out the next date). Not this time: due_again_skip. Move only this occurrence: due_again_reschedule. Change the date for good, the name, cost, category or advance reminders: due_again_update_item. Item ids come from due_again_items.';
+  'Due Again: recurring commitments with due dates. Done: due_again_complete (it works out the next date). Not this time: due_again_skip. Move only this occurrence: due_again_reschedule. Change the date for good, the name, cost, category or advance reminders, or archive an item that is finished with (archived: false brings it back): due_again_update_item. Item ids come from due_again_items; archived ones only with status archived.';
 
 export const tools = [
   {
@@ -248,7 +248,7 @@ export const tools = [
   {
     name: 'due_again_update_item',
     description:
-      'Change a Due Again item: move its next due date, rename it, change the expected cost, notes, category or its advance reminders (days before the due date; the list given replaces the old one, [] for none). Use the item id from due_again_items. Only the fields given change. To record that it was done use due_again_complete; to skip this occurrence use due_again_skip.',
+      "Change a Due Again item: move its next due date, rename it, change the expected cost, notes, category or its advance reminders (days before the due date; the list given replaces the old one, [] for none), or archive it (archived: true) when it is finished with, such as a cancelled subscription. Archiving keeps the item and its history, takes it out of the lists and what's on, and archived: false brings it back; find archived items with due_again_items status archived. Use the item id from due_again_items. Only the fields given change. To record that it was done use due_again_complete; to skip this occurrence use due_again_skip.",
     input: z.object({
       itemId: z.string().min(1),
       nextDue: z
@@ -267,6 +267,12 @@ export const tools = [
         .max(10)
         .optional()
         .describe('Days before the due date to remind, e.g. [7, 1]; replaces the current list'),
+      archived: z
+        .boolean()
+        .optional()
+        .describe(
+          'true archives the item (kept with its history, hidden from lists); false restores it',
+        ),
     }),
     write: true,
     async run(input) {
@@ -293,7 +299,7 @@ export const tools = [
           app: app.name,
           changed: false,
           message:
-            'Nothing to change: give a date, title, cost, notes, description, category or reminders.',
+            'Nothing to change: give a date, title, cost, notes, description, category, reminders or archived.',
         };
       }
       const item = await apiCall(conn, 'PUT', `/api/items/${encodeURIComponent(itemId)}`, changes);

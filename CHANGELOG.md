@@ -2,9 +2,18 @@
 
 ## [Unreleased]
 
+### Added
+
+- Due Again: `due_again_update_item` takes `archived` (true or false), so the assistant can archive an item that is finished with, such as a cancelled subscription, and bring it back. Archiving keeps the item and its history; archived items stay out of `due_again_items` and `whats_on` unless `status: archived` is asked for. The tool description and the Due Again line in the server instructions say so. Works with every supported Due Again version (1.1.0 or later), whose update route already accepted the flag. End-to-end test added.
+
 ### Changed
 
 - README: the LM Studio section now gives two ways to send fewer tools: `TIONGCREATIVE_APPS`, or the AI app's own per-tool switches where it has them (LM Studio shows a checkbox beside each tool). The example `mcp.json` no longer sets `TIONGCREATIVE_APPS`.
+- `.nvmrc` pinned to Node 24.24.0, the policy's current security release.
+
+### Security
+
+- `cross-spawn` updated from 7.0.6 to 7.1.2 (lockfile only), past GHSA-ghv9-86vm-4v8m and GHSA-m6qr-m48x-3xhh. It comes in through the MCP SDK and ESLint.
 
 ## [0.11.0] - 2026-11-22
 
